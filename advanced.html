@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova UI — Advanced Patterns & Best Practices</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+
+  <script type="module" src="./src/index.js"></script>
+  <script type="module" src="./src/advanced/01-constructable-stylesheets.js"></script>
+  <script type="module" src="./src/advanced/02-form-associated.js"></script>
+  <script type="module" src="./src/advanced/03-declarative-shadow-dom.js"></script>
+  <script type="module" src="./src/patterns/01-communication.js"></script>
+  <script type="module" src="./src/patterns/02-accessibility.js"></script>
+  <script type="module" src="./src/patterns/03-performance-memory.js"></script>
+  <script type="module" src="./src/patterns/04-best-practices.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+      color: white;
+      padding: 4rem 2rem;
+      text-align: center;
+    }
+    .hero h1 { font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .hero p { font-size: 1.125rem; opacity: 0.8; max-width: 650px; margin: 0 auto; }
+
+    .nav {
+      position: sticky; top: 0; background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(12px); border-bottom: 1px solid #e2e8f0;
+      z-index: 50; padding: 0 2rem;
+    }
+    .nav__inner {
+      max-width: 1000px; margin: 0 auto; display: flex; align-items: center;
+      gap: 1.5rem; height: 52px; overflow-x: auto;
+    }
+    .nav__brand { font-weight: 700; color: #6366f1; text-decoration: none; white-space: nowrap; }
+    .nav__link {
+      padding: 0.35rem 0.65rem; font-size: 0.8rem; color: #64748b;
+      text-decoration: none; border-radius: 6px; transition: all 0.15s; white-space: nowrap;
+    }
+    .nav__link:hover { background: #f1f5f9; color: #6366f1; }
+
+    .container { max-width: 1000px; margin: 0 auto; padding: 2rem; }
+
+    .section { margin-bottom: 4rem; }
+    .section__title {
+      font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .section__subtitle {
+      font-size: 0.9rem; color: #64748b; margin-bottom: 1.5rem; line-height: 1.7;
+    }
+
+    .demo-box {
+      background: white; border: 1px solid #e2e8f0;
+      border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem;
+    }
+
+    .demo-label {
+      font-size: 0.75rem; font-weight: 600; color: #94a3b8;
+      text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem;
+    }
+    .demo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+    .demo-row:last-child { margin-bottom: 0; }
+    .demo-group { margin-bottom: 1.5rem; }
+    .demo-group:last-child { margin-bottom: 0; }
+
+    .concept-box {
+      background: #f0fdf4; border: 1px solid #bbf7d0; border-left: 4px solid #10b981;
+      border-radius: 8px; padding: 1rem 1.25rem; margin: 1rem 0;
+      font-size: 0.9rem; color: #166534;
+    }
+    .concept-box strong { display: block; margin-bottom: 0.25rem; }
+
+    .warning-box {
+      background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #f59e0b;
+      border-radius: 8px; padding: 1rem 1.25rem; margin: 1rem 0;
+      font-size: 0.9rem; color: #92400e;
+    }
+
+    .code-block {
+      background: #1e293b; border-radius: 8px; padding: 1.25rem 1.5rem;
+      margin: 0.75rem 0; overflow-x: auto;
+    }
+    .code-block code {
+      font-family: 'Fira Code', monospace; font-size: 0.82rem;
+      color: #e2e8f0; line-height: 1.7; white-space: pre;
+    }
+    .code-block .tag { color: #f472b6; }
+    .code-block .attr { color: #7dd3fc; }
+    .code-block .val { color: #86efac; }
+    .code-block .kw { color: #c4b5fd; }
+    .code-block .comment { color: #64748b; font-style: italic; }
+    .code-block .fn { color: #fbbf24; }
+    .code-block .str { color: #86efac; }
+
+    .compare-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+    }
+    .compare-grid > div {
+      padding: 1rem; border-radius: 8px; font-size: 0.85rem;
+    }
+    .compare-bad { background: #fef2f2; border: 1px solid #fecaca; }
+    .compare-good { background: #f0fdf4; border: 1px solid #bbf7d0; }
+    .compare-bad h4 { color: #dc2626; margin-bottom: 0.5rem; }
+    .compare-good h4 { color: #16a34a; margin-bottom: 0.5rem; }
+
+    #form-output {
+      background: #f1f5f9; border-radius: 8px; padding: 1rem;
+      font-family: 'Fira Code', monospace; font-size: 0.85rem;
+      margin-top: 1rem; min-height: 2.5rem; color: #475569;
+    }
+
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 1.75rem; }
+      .container { padding: 1.5rem; }
+      .compare-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+
+<nav class="nav">
+  <div class="nav__inner">
+    <a href="index.html" class="nav__brand">✦ Nova UI</a>
+    <a href="#stylesheets" class="nav__link">Stylesheets</a>
+    <a href="#form" class="nav__link">Form</a>
+    <a href="#dsd" class="nav__link">DSD</a>
+    <a href="#communication" class="nav__link">Communication</a>
+    <a href="#a11y" class="nav__link">A11Y</a>
+    <a href="#performance" class="nav__link">Performance</a>
+    <a href="#mistakes" class="nav__link">Mistakes</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <h1>Advanced Patterns & Best Practices</h1>
+  <p>Tìm hiểu sâu các kỹ thuật nâng cao, case studies thực tế, và best practices khi xây dựng Web Components ở production.</p>
+</header>
+
+<div class="container">
+
+  <!-- ════════════════════════════════════════════════════════════
+       CONSTRUCTABLE STYLESHEETS
+       ════════════════════════════════════════════════════════════ -->
+  <section class="section" id="stylesheets">
+    <h2 class="section__title">1. Constructable Stylesheets</h2>
+    <p class="section__subtitle">
+      Thay vì dùng <code>&lt;style&gt;</code> trong <code>innerHTML</code> (parse CSS mỗi lần render, mỗi instance tạo bản copy riêng),
+      <strong>Constructable Stylesheets</strong> cho phép tạo 1 <code>CSSStyleSheet</code> object rồi chia sẻ cho tất cả Shadow Roots.
+    </p>
+
+    <div class="concept-box">
+      <strong>Key Insight</strong>
+      CSS chỉ parse 1 lần. 100 components dùng chung 1 stylesheet object. Update stylesheet → tất cả components tự động nhận style mới.
+    </div>
+
+    <div class="demo-box">
+      <div class="demo-label">Demo: Shared Stylesheet Cards</div>
+      <div class="demo-row">
+        <demo-card-v2>
+          <span slot="title">Card A</span>
+          Dùng chung stylesheet với Card B
+        </demo-card-v2>
+        <demo-card-v2>
+          <span slot="title">Card B</span>
+          Cùng CSSStyleSheet object
+        </demo-card-v2>
+      </div>
+    </div>
+
+    <div class="compare-grid">
+      <div class="compare-bad">
+        <h4>Old: innerHTML + &lt;style&gt;</h4>
+        <p>100 instances = 100 bản CSS (parsed 100 lần)</p>
+        <p>Re-render = parse lại CSS</p>
+        <p>Flash of Unstyled Content (FOUC)</p>
+      </div>
+      <div class="compare-good">
+        <h4>New: adoptedStyleSheets</h4>
+        <p>100 instances = 1 CSSStyleSheet (parsed 1 lần)</p>
+        <p>Synchronous, không FOUC</p>
+        <p>Live update cho tất cả instances</p>
+      </div>
+    </div>
+
+    <div class="code-block"><code><span class="comment">// Tạo shared stylesheet (chỉ 1 lần)</span>
+<span class="kw">const</span> themeSheet = <span class="kw">new</span> <span class="fn">CSSStyleSheet</span>();
+themeSheet.<span class="fn">replaceSync</span>(<span class="str">`
+  :host { --color-primary: #6366f1; }
+`</span>);
+
+<span class="comment">// Trong component constructor</span>
+shadow.adoptedStyleSheets = [themeSheet, componentSheet];
+
+<span class="comment">// Theme switch → TẤT CẢ components tự cập nhật!</span>
+themeSheet.<span class="fn">replaceSync</span>(<span class="str">`
+  :host { --color-primary: #10b981; }
+`</span>);</code></div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       FORM ASSOCIATED CUSTOM ELEMENTS
+       ════════════════════════════════════════════════════════════ -->
+  <section class="section" id="form">
+    <h2 class="section__title">2. Form-Associated Custom Elements</h2>
+    <p class="section__subtitle">
+      Custom Elements mặc định KHÔNG tham gia <code>&lt;form&gt;</code>.
+      <code>ElementInternals</code> API cho phép custom element submit data, validate, và phản ứng với form reset — giống native <code>&lt;input&gt;</code>.
+    </p>
+
+    <div class="concept-box">
+      <strong>Key Insight</strong>
+      Khai báo <code>static formAssociated = true</code> + gọi <code>this.attachInternals()</code> trong constructor.
+      Sau đó dùng <code>internals.setFormValue()</code> để báo giá trị cho form.
+    </div>
+
+    <div class="demo-box">
+      <div class="demo-label">Live Demo: Form với Custom Elements</div>
+      <form id="demoForm">
+        <nova-form-input
+          name="username"
+          label="Username"
+          required
+          minlength="3"
+          placeholder="Nhập ít nhất 3 ký tự"
+        ></nova-form-input>
+
+        <nova-form-input
+          name="email"
+          label="Email"
+          type="email"
+          required
+          placeholder="you@example.com"
+        ></nova-form-input>
+
+        <nova-form-input
+          name="website"
+          label="Website (optional)"
+          placeholder="https://..."
+        ></nova-form-input>
+
+        <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+          <nova-button variant="primary" id="submitBtn">Submit Form</nova-button>
+          <nova-button variant="outline" id="resetBtn">Reset</nova-button>
+        </div>
+      </form>
+
+      <div id="form-output">FormData sẽ hiện ở đây khi bạn submit...</div>
+    </div>
+
+    <div class="warning-box">
+      <strong>Lưu ý:</strong> Không có <code>static formAssociated = true</code>, custom element sẽ bị FormData bỏ qua hoàn toàn dù có attribute <code>name</code>.
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       DECLARATIVE SHADOW DOM
+       ════════════════════════════════════════════════════════════ -->
+  <section class="section" id="dsd">
+    <h2 class="section__title">3. Declarative Shadow DOM (DSD)</h2>
+    <p class="section__subtitle">
+      Tạo Shadow Root trực tiếp trong HTML KHÔNG CẦN JavaScript — giải quyết vấn đề SSR, SEO, và no-JS.
+      Content hiện NGAY khi HTML tải, JS chỉ thêm interactivity sau (hydration).
+    </p>
+
+    <div class="demo-box">
+      <div class="demo-label">Demo: Declarative Shadow DOM với Hydration</div>
+
+      <!-- Đây là Declarative Shadow DOM — browser tự tạo Shadow Root khi parse HTML -->
+      <demo-greeting>
+        <template shadowrootmode="open">
+          <style>
+            .greeting {
+              padding: 1.25rem;
+              border-radius: 10px;
+              background: linear-gradient(135deg, #6366f1, #8b5cf6);
+              color: white;
+              font-family: 'Inter', sans-serif;
+            }
+            .greeting__name { font-weight: 600; }
+            button {
+              margin-top: 0.75rem;
+              padding: 0.5rem 1.25rem;
+              border: 2px solid white;
+              background: transparent;
+              color: white;
+              border-radius: 6px;
+              cursor: pointer;
+              font-family: inherit;
+              font-size: 0.9rem;
+            }
+            button:hover { background: rgba(255,255,255,0.15); }
+          </style>
+          <div class="greeting">
+            <p>Hello, <span class="greeting__name"><slot></slot></span>!</p>
+            <button id="wave-btn">Wave</button>
+          </div>
+        </template>
+        Nova Developer
+      </demo-greeting>
+
+      <p style="margin-top: 1rem; font-size: 0.85rem; color: #64748b;">
+        Content trên hiện TRƯỚC khi JS tải. Button "Wave" hoạt động SAU khi JS hydrate.
+      </p>
+    </div>
+
+    <div class="compare-grid">
+      <div class="compare-bad">
+        <h4>Imperative Shadow DOM (cách cũ)</h4>
+        <p>Cần JavaScript để tạo Shadow Root</p>
+        <p>Blank/FOUC cho đến khi JS chạy xong</p>
+        <p>Không hoạt động khi JS tắt</p>
+        <p>SEO/crawler hạn chế</p>
+      </div>
+      <div class="compare-good">
+        <h4>Declarative Shadow DOM</h4>
+        <p>Browser tự tạo từ HTML</p>
+        <p>Content hiện NGAY, không chờ JS</p>
+        <p>Hoạt động không có JS (static content)</p>
+        <p>SSR, SSG, SEO friendly</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       COMMUNICATION PATTERNS
+       ════════════════════════════════════════════════════════════ -->
+  <section class="section" id="communication">
+    <h2 class="section__title">4. Communication Patterns</h2>
+    <p class="section__subtitle">
+      6 cách giao tiếp giữa Web Components: Attributes/Props, Custom Events, Event Bus,
+      Context Protocol, Mediator, và Direct Refs. Mỗi pattern phù hợp cho một tình huống khác nhau.
+    </p>
+
+    <div class="demo-box">
+      <div class="demo-label">Live Demo: Event Bus — Product ↔ Cart</div>
+      <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">
+        Click "Add to Cart" — hai components KHÔNG có quan hệ parent-child, giao tiếp qua Event Bus.
+      </p>
+      <div style="display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1rem;">
+        <demo-cart-badge></demo-cart-badge>
+        <span style="font-size: 0.85rem; color: #94a3b8; align-self: center;">← Cart badge tự update</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+        <demo-product-card name="MacBook Pro" price="2499"></demo-product-card>
+        <demo-product-card name="iPhone 16" price="999"></demo-product-card>
+        <demo-product-card name="AirPods Pro" price="249"></demo-product-card>
+      </div>
+    </div>
+
+    <div class="concept-box">
+      <strong>Khi nào dùng pattern nào?</strong>
+      <ul style="margin: 0.5rem 0 0 1.5rem; font-size: 0.85rem;">
+        <li><strong>Attributes/Props</strong>: Parent → Child (config, simple data)</li>
+        <li><strong>Custom Events</strong>: Child → Parent (user actions)</li>
+        <li><strong>Event Bus</strong>: Siblings / unrelated components</li>
+        <li><strong>Context Protocol</strong>: Theme, auth, i18n (deep tree)</li>
+        <li><strong>Mediator</strong>: Complex workflows (dashboard, wizard)</li>
+        <li><strong>Direct Refs</strong>: Imperative actions (modal.show(), input.focus())</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       ACCESSIBILITY
+       ════════════════════════════════════════════════════════════ -->
+  <section class="section" id="a11y">
+    <h2 class="section__title">5. Accessibility (A11Y)</h2>
+    <p class="section__subtitle">
+      Native HTML elements (<code>&lt;button&gt;</code>, <code>&lt;select&gt;</code>) có sẵn keyboard + screen reader support.
+      Custom Elements bắt đầu là "div trống" — bạn phải implement MỌI THỨ. Đây là case study thực tế.
+    </p>
+
+    <div class="demo-box">
+      <div class="demo-label">Case Study: Accessible Dropdown Menu</div>
+      <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">
+        Thử dùng bàn phím: Tab vào → Enter/Space/ArrowDown mở → Arrow keys điều hướng → Escape đóng.
+      </p>
+
+      <nova-dropdown>
+        <span slot="trigger">Select Action</span>
+        <button role="menuitem" onclick="alert('Edit clicked')">Edit</button>
+        <button role="menuitem" onclick="alert('Duplicate clicked')">Duplicate</button>
+        <button role="menuitem" onclick="alert('Share clicked')">Share</button>
+        <button role="menuitem" aria-disabled="true">Delete (disabled)</button>
+      </nova-dropdown>
+    </div>
+
+    <div class="concept-box">
+      <strong>WAI-ARIA Patterns Applied</strong>
+      <ul style="margin: 0.5rem 0 0 1.5rem; font-size: 0.85rem;">
+        <li><strong>Roving Tabindex</strong>: Chỉ 1 item focusable (tabindex="0"), Arrow keys di chuyển</li>
+        <li><strong>Focus Management</strong>: Mở menu → focus item đầu; Đóng → focus trigger button</li>
+        <li><strong>ARIA States</strong>: aria-expanded, aria-haspopup, aria-controls, aria-disabled</li>
+        <li><strong>Keyboard</strong>: Enter, Space, Escape, Arrow Up/Down, Home, End</li>
+      </ul>
+    </div>
+
+    <div class="warning-box">
+      <strong>Rule #1:</strong> Dùng native elements trong Shadow DOM khi có thể.
+      <code>&lt;button&gt;</code> cho bạn focus, keyboard, screen reader MIỄN PHÍ.
+      Custom <code>&lt;div role="button"&gt;</code> phải tự implement TẤT CẢ.
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       PERFORMANCE
+       ════════════════════════════════════════════════════════════ -->
+  <section class="section" id="performance">
+    <h2 class="section__title">6. Performance & Memory</h2>
+    <p class="section__subtitle">
+      Các anti-patterns phổ biến gây chậm và memory leak, cùng giải pháp tối ưu.
+    </p>
+
+    <div class="demo-box">
+      <div class="demo-group">
+        <div class="demo-label">Targeted DOM Update (không re-render toàn bộ)</div>
+        <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 0.75rem;">
+          Counter dưới đây chỉ update <code>textContent</code> của 1 element, không thay thế innerHTML. Event listeners giữ nguyên.
+        </p>
+        <demo-counter></demo-counter>
+      </div>
+    </div>
+
+    <div class="demo-box">
+      <div class="demo-group">
+        <div class="demo-label">DocumentFragment — Batch Rendering</div>
+        <demo-list-renderer count="500"></demo-list-renderer>
+      </div>
+    </div>
+
+    <div class="demo-box">
+      <div class="demo-group">
+        <div class="demo-label">AbortController — Cleanup gọn gàng</div>
+        <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 0.75rem;">
+          Component dưới đây lắng nghe scroll, resize, keydown trên document. Khi bị remove, 1 dòng <code>controller.abort()</code> huỷ TẤT CẢ listeners.
+        </p>
+        <demo-clean-component></demo-clean-component>
+      </div>
+    </div>
+
+    <div class="compare-grid">
+      <div class="compare-bad">
+        <h4>Memory Leak Patterns</h4>
+        <ul style="margin: 0.5rem 0 0 1rem; font-size: 0.8rem;">
+          <li>addEventListener trên document — quên remove</li>
+          <li>setInterval — quên clear</li>
+          <li>Observer — quên disconnect</li>
+          <li>Event Bus subscribe — quên unsubscribe</li>
+          <li>Closure giữ reference lớn</li>
+        </ul>
+      </div>
+      <div class="compare-good">
+        <h4>Clean Patterns</h4>
+        <ul style="margin: 0.5rem 0 0 1rem; font-size: 0.8rem;">
+          <li>AbortController cho nhiều listeners</li>
+          <li>Store unsubscribe functions</li>
+          <li>Cleanup TẤT CẢ trong disconnectedCallback</li>
+          <li>WeakRef cho caching</li>
+          <li>Static stylesheets (class-level)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       COMMON MISTAKES
+       ════════════════════════════════════════════════════════════ -->
+  <section class="section" id="mistakes">
+    <h2 class="section__title">7. Common Mistakes & Best Practices</h2>
+    <p class="section__subtitle">
+      Các lỗi phổ biến khi viết Web Components và cách khắc phục.
+    </p>
+
+    <div class="demo-box">
+      <div class="demo-group">
+        <div class="demo-label">Styling Web Components từ bên ngoài</div>
+        <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">
+          4 cách cho user tuỳ chỉnh style: CSS Custom Properties, <code>::part()</code>, <code>:host-context()</code>, <code>::slotted()</code>.
+        </p>
+
+        <style>
+          /* 1. CSS Custom Properties — xuyên Shadow DOM */
+          .custom-styled {
+            --btn-bg: #10b981;
+            --btn-radius: 20px;
+          }
+          /* 2. ::part() — style internal part */
+          .part-styled::part(button) {
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 700;
+          }
+        </style>
+
+        <div class="demo-row">
+          <demo-styleable>Default Style</demo-styleable>
+          <demo-styleable class="custom-styled">CSS Variables</demo-styleable>
+          <demo-styleable class="part-styled">::part() Styled</demo-styleable>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-box">
+      <div class="demo-group">
+        <div class="demo-label">Constructor Rules — Điều không được làm</div>
+        <div class="compare-grid">
+          <div class="compare-bad">
+            <h4>KHÔNG làm trong Constructor</h4>
+            <ul style="margin: 0.5rem 0 0 1rem; font-size: 0.8rem;">
+              <li>Đọc attributes (chưa parse xong!)</li>
+              <li>Thêm/xoá children</li>
+              <li>fetch() hoặc async operations</li>
+              <li>document.querySelector()</li>
+              <li>Inspect parentNode/siblings</li>
+            </ul>
+          </div>
+          <div class="compare-good">
+            <h4>ĐƯỢC làm trong Constructor</h4>
+            <ul style="margin: 0.5rem 0 0 1rem; font-size: 0.8rem;">
+              <li>super() — bắt buộc</li>
+              <li>attachShadow()</li>
+              <li>attachInternals()</li>
+              <li>Khởi tạo private fields</li>
+              <li>Event listeners vào Shadow Root</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-box">
+      <div class="demo-group">
+        <div class="demo-label">Framework Compatibility</div>
+        <nova-card variant="outlined">
+          <span slot="header">React, Vue, Angular Interop</span>
+          <div style="font-size: 0.85rem; color: #64748b; line-height: 1.8;">
+            <p><strong>React 19+</strong>: Hỗ trợ custom elements tốt (props, events, SSR)</p>
+            <p><strong>Vue 3</strong>: Hỗ trợ xuất sắc — dùng <code>:prop</code> và <code>@event</code></p>
+            <p><strong>Angular</strong>: Thêm <code>CUSTOM_ELEMENTS_SCHEMA</code> vào module</p>
+            <p style="margin-top: 0.5rem;"><strong>Best Practice</strong>: Attributes cho primitive, Properties cho complex, Custom Events cho output.</p>
+          </div>
+        </nova-card>
+      </div>
+    </div>
+  </section>
+
+  <!-- Concept Summary -->
+  <section class="section">
+    <h2 class="section__title">Roadmap học Web Components</h2>
+    <div class="demo-box">
+      <div style="font-size: 0.9rem; line-height: 2;">
+        <p><strong>Level 1 — Fundamentals</strong> (xem <a href="index.html" style="color: #6366f1;">trang chính</a>):</p>
+        <p style="padding-left: 1.5rem;">Custom Elements, Shadow DOM, Slots, Lifecycle, CSS Variables, Custom Events</p>
+        <nova-divider></nova-divider>
+        <p style="margin-top: 1rem;"><strong>Level 2 — Advanced</strong> (trang này):</p>
+        <p style="padding-left: 1.5rem;">Constructable Stylesheets, Form Association, Declarative Shadow DOM, Communication Patterns</p>
+        <nova-divider></nova-divider>
+        <p style="margin-top: 1rem;"><strong>Level 3 — Production</strong>:</p>
+        <p style="padding-left: 1.5rem;">Accessibility, Performance, Memory Management, Framework Interop, Testing</p>
+        <nova-divider></nova-divider>
+        <p style="margin-top: 1rem;"><strong>Level 4 — Libraries & Tools</strong>:</p>
+        <p style="padding-left: 1.5rem;">
+          <nova-badge variant="primary" pill>Lit</nova-badge>
+          <nova-badge variant="secondary" pill>Stencil</nova-badge>
+          <nova-badge variant="success" pill>FAST</nova-badge>
+          <nova-badge variant="warning" pill>Shoelace</nova-badge>
+          <nova-badge variant="neutral" pill>Open WC</nova-badge>
+        </p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer style="text-align: center; padding: 3rem 2rem; background: #1e293b; color: #94a3b8;">
+  <p style="font-size: 1.1rem; margin-bottom: 0.5rem; color: white;">✦ Nova UI — Advanced</p>
+  <p>Deep dive into Web Components patterns & best practices</p>
+  <p style="margin-top: 0.5rem;">
+    <a href="index.html" style="color: #818cf8; text-decoration: none;">← Back to Component Showcase</a>
+  </p>
+</footer>
+
+<script type="module">
+  import { NovaToast } from './src/components/nova-toast.js';
+
+  // Form demo
+  const form = document.getElementById('demoForm');
+  const output = document.getElementById('form-output');
+
+  document.getElementById('submitBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+
+    // Check validity on custom elements
+    const inputs = form.querySelectorAll('nova-form-input');
+    let allValid = true;
+    inputs.forEach(input => {
+      if (input.checkValidity && !input.checkValidity()) {
+        allValid = false;
+      }
+    });
+
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData);
+
+    if (Object.keys(data).length > 0) {
+      output.innerHTML = `<strong>FormData from Custom Elements:</strong>\n${JSON.stringify(data, null, 2)}`;
+      NovaToast.success('Form submitted with custom elements!', { title: 'FormData Works!' });
+    } else {
+      output.textContent = 'No data — custom elements need formAssociated = true';
+    }
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    form.reset();
+    output.textContent = 'Form reset!';
+    NovaToast.info('Form has been reset');
+  });
+
+  // DSD wave demo
+  document.querySelector('demo-greeting')?.addEventListener('wave', () => {
+    NovaToast.success('Wave received from DSD component!', {
+      title: 'Hydration Works!'
+    });
+  });
+</script>
+
+</body>
+</html>

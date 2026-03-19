@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova UI — Web Components Library</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Import tất cả components bằng 1 dòng -->
+  <script type="module" src="./src/index.js"></script>
+
+  <style>
+    /* ==========================================
+     * GLOBAL STYLES cho trang demo
+     * CSS Custom Properties từ theme xuyên qua Shadow DOM,
+     * nhưng ta vẫn cần style cho "Light DOM" (nội dung ngoài components)
+     * ========================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Hero header */
+    .hero {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a78bfa 100%);
+      color: white;
+      padding: 4rem 2rem;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      font-size: 1.25rem;
+      opacity: 0.9;
+      max-width: 600px;
+      margin: 0 auto 2rem;
+    }
+
+    .hero-badges {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Layout */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    /* Sections */
+    .section {
+      margin-bottom: 3rem;
+    }
+
+    .section__title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .section__description {
+      color: #64748b;
+      margin-bottom: 1.5rem;
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+
+    /* Demo area */
+    .demo-box {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    .demo-box--dark {
+      background: #0f172a;
+    }
+
+    .demo-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .demo-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .demo-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.5rem;
+    }
+
+    .demo-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .demo-group:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Code preview */
+    .code-block {
+      background: #1e293b;
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      margin-top: 0.75rem;
+      overflow-x: auto;
+      position: relative;
+    }
+
+    .code-block code {
+      font-family: 'Fira Code', 'Cascadia Code', monospace;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      line-height: 1.6;
+      white-space: pre;
+    }
+
+    .code-block .tag { color: #f472b6; }
+    .code-block .attr { color: #7dd3fc; }
+    .code-block .val { color: #86efac; }
+    .code-block .comment { color: #64748b; font-style: italic; }
+
+    /* Input demo grid */
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    /* Cards grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    /* Navigation */
+    .nav {
+      position: sticky;
+      top: 0;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #e2e8f0;
+      z-index: 50;
+      padding: 0 2rem;
+    }
+
+    .nav__inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      height: 56px;
+      overflow-x: auto;
+    }
+
+    .nav__brand {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #6366f1;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .nav__links {
+      display: flex;
+      gap: 0.25rem;
+    }
+
+    .nav__link {
+      padding: 0.4rem 0.75rem;
+      font-size: 0.85rem;
+      color: #64748b;
+      text-decoration: none;
+      border-radius: 6px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .nav__link:hover {
+      background: #f1f5f9;
+      color: #6366f1;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 2rem; }
+      .hero p { font-size: 1rem; }
+      .container { padding: 1.5rem; }
+      .demo-box { padding: 1.5rem; }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ============================================
+     NAVIGATION
+     ============================================ -->
+<nav class="nav">
+  <div class="nav__inner">
+    <a href="#" class="nav__brand">✦ Nova UI</a>
+    <div class="nav__links">
+      <a href="#buttons" class="nav__link">Button</a>
+      <a href="#inputs" class="nav__link">Input</a>
+      <a href="#cards" class="nav__link">Card</a>
+      <a href="#modal" class="nav__link">Modal</a>
+      <a href="#toast" class="nav__link">Toast</a>
+      <a href="#tabs" class="nav__link">Tabs</a>
+      <a href="#badges" class="nav__link">Badge</a>
+      <a href="#avatars" class="nav__link">Avatar</a>
+      <a href="#switch" class="nav__link">Switch</a>
+      <a href="#progress" class="nav__link">Progress</a>
+      <a href="#misc" class="nav__link">More</a>
+      <a href="advanced.html" class="nav__link" style="color: #6366f1; font-weight: 600;">Advanced →</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============================================
+     HERO SECTION
+     ============================================ -->
+<header class="hero">
+  <h1>✦ Nova UI</h1>
+  <p>Bộ UI Library hiện đại xây dựng hoàn toàn bằng Web Components — không framework, không dependencies.</p>
+  <div class="hero-badges">
+    <nova-badge variant="neutral" pill>Web Components</nova-badge>
+    <nova-badge variant="neutral" pill>Shadow DOM</nova-badge>
+    <nova-badge variant="neutral" pill>Custom Elements</nova-badge>
+    <nova-badge variant="neutral" pill>CSS Variables</nova-badge>
+    <nova-badge variant="neutral" pill>Zero Dependencies</nova-badge>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ============================================
+       BUTTONS
+       ============================================ -->
+  <section class="section" id="buttons">
+    <h2 class="section__title">Button</h2>
+    <p class="section__description">
+      Component <code>&lt;nova-button&gt;</code> hỗ trợ nhiều variant (primary, outline, ghost...),
+      sizes, trạng thái loading/disabled, và hiệu ứng ripple khi click.
+      Sử dụng <code>&lt;slot&gt;</code> để nhận text content từ bên ngoài.
+    </p>
+
+    <div class="demo-box">
+      <div class="demo-group">
+        <div class="demo-label">Color Variants</div>
+        <div class="demo-row">
+          <nova-button variant="primary">Primary</nova-button>
+          <nova-button variant="secondary">Secondary</nova-button>
+          <nova-button variant="success">Success</nova-button>
+          <nova-button variant="danger">Danger</nova-button>
+          <nova-button variant="warning">Warning</nova-button>
+        </div>
+      </div>
+
+      <div class="demo-group">
+        <div class="demo-label">Style Variants</div>
+        <div class="demo-row">
+          <nova-button variant="outline">Outline</nova-button>
+          <nova-button variant="ghost">Ghost</nova-button>
+          <nova-button variant="link">Link Style</nova-button>
+        </div>
+      </div>
+
+      <div class="demo-group">
+        <div class="demo-label">Sizes</div>
+        <div class="demo-row">
+          <nova-button variant="primary" size="sm">Small</nova-button>
+          <nova-button variant="primary" size="md">Medium</nova-button>
+          <nova-button variant="primary" size="lg">Large</nova-button>
+        </div>
+      </div>
+
+      <div class="demo-group">
+        <div class="demo-label">States</div>
+        <div class="demo-row">
+          <nova-button variant="primary" loading>Loading</nova-button>
+          <nova-button variant="primary" disabled>Disabled</nova-button>
+          <nova-button variant="primary" icon-left="★">With Icon</nova-button>
+          <nova-button variant="outline" icon-right="→">Next</nova-button>
+        </div>
+      </div>
+
+      <div class="demo-group">
+        <div class="demo-label">Full Width</div>
+        <nova-button variant="primary" block>Block Button (Full Width)</nova-button>
+      </div>
+    </div>
+
+    <div class="code-block"><code><span class="comment">&lt;!-- Sử dụng cơ bản --&gt;</span>
+<span class="tag">&lt;nova-button</span> <span class="attr">variant</span>=<span class="val">"primary"</span><span class="tag">&gt;</span>Click me<span class="tag">&lt;/nova-button&gt;</span>
+
+<span class="comment">&lt;!-- Với icon và loading --&gt;</span>
+<span class="tag">&lt;nova-button</span> <span class="attr">variant</span>=<span class="val">"outline"</span> <span class="attr">icon-left</span>=<span class="val">"★"</span> <span class="attr">loading</span><span class="tag">&gt;</span>Saving...<span class="tag">&lt;/nova-button&gt;</span>
+
+<span class="comment">&lt;!-- Full width --&gt;</span>
+<span class="tag">&lt;nova-button</span> <span class="attr">variant</span>=<span class="val">"primary"</span> <span class="attr">block</span><span class="tag">&gt;</span>Submit<span class="tag">&lt;/nova-button&gt;</span></code></div>
+  </section>
+
+  <!-- ============================================
+       INPUTS
+       ============================================ -->
+  <section class="section" id="inputs">
+    <h2 class="section__title">Input</h2>
+    <p class="section__description">
+      Component <code>&lt;nova-input&gt;</code> wrap native <code>&lt;input&gt;</code> bên trong Shadow DOM,
+      thêm label, helper text, error state, prefix/suffix icons, và nút clear.
+      Lắng nghe sự kiện bằng <code>nova-input</code> và <code>nova-change</code>.
+    </p>
+
+    <div class="demo-box">
+      <div class="input-grid">
+        <nova-input label="Email" placeholder="you@example.com" type="email" prefix-icon="✉"></nova-input>
+        <nova-input label="Password" placeholder="Enter password" type="password" prefix-icon="🔒"></nova-input>
+        <nova-input label="Search" placeholder="Type to search..." clearable prefix-icon="🔍" value="Web Components"></nova-input>
+        <nova-input label="Full Name" placeholder="John Doe" helper="Your display name" required></nova-input>
+        <nova-input label="Website" placeholder="https://..." variant="filled" suffix-icon="🌐"></nova-input>
+        <nova-input label="Error Example" value="invalid@" error="Please enter a valid email address"></nova-input>
+        <nova-input label="Disabled" value="Cannot edit" disabled></nova-input>
+        <nova-input label="Read Only" value="Read only value" readonly></nova-input>
+      </div>
+    </div>
+
+    <div class="code-block"><code><span class="comment">&lt;!-- Input với label, icon, clearable --&gt;</span>
+<span class="tag">&lt;nova-input</span>
+  <span class="attr">label</span>=<span class="val">"Search"</span>
+  <span class="attr">placeholder</span>=<span class="val">"Type to search..."</span>
+  <span class="attr">prefix-icon</span>=<span class="val">"🔍"</span>
+  <span class="attr">clearable</span>
+<span class="tag">&gt;&lt;/nova-input&gt;</span>
+
+<span class="comment">&lt;!-- Input với error message --&gt;</span>
+<span class="tag">&lt;nova-input</span>
+  <span class="attr">label</span>=<span class="val">"Email"</span>
+  <span class="attr">error</span>=<span class="val">"Invalid email"</span>
+<span class="tag">&gt;&lt;/nova-input&gt;</span>
+
+<span class="comment">&lt;!-- Lắng nghe sự kiện --&gt;</span>
+<span class="tag">&lt;script&gt;</span>
+  input.addEventListener('nova-input', (e) => {
+    console.log(e.detail.value);
+  });
+<span class="tag">&lt;/script&gt;</span></code></div>
+  </section>
+
+  <!-- ============================================
+       CARDS
+       ============================================ -->
+  <section class="section" id="cards">
+    <h2 class="section__title">Card</h2>
+    <p class="section__description">
+      Component <code>&lt;nova-card&gt;</code> sử dụng <strong>Named Slots</strong> để tổ chức nội dung:
+      <code>slot="media"</code> cho ảnh, <code>slot="header"</code> cho tiêu đề,
+      <code>slot="footer"</code> cho footer. Content mặc định đi vào default slot.
+    </p>
+
+    <div class="demo-box">
+      <div class="cards-grid">
+        <nova-card variant="elevated" hoverable>
+          <span slot="header">Elevated Card</span>
+          <span slot="subtitle">With shadow elevation</span>
+          <p>Đây là card với shadow tạo chiều sâu. Hover để xem hiệu ứng nâng lên.</p>
+          <div slot="footer">
+            <nova-button variant="ghost" size="sm">Learn More</nova-button>
+          </div>
+        </nova-card>
+
+        <nova-card variant="outlined" hoverable>
+          <span slot="header">Outlined Card</span>
+          <span slot="subtitle">With border only</span>
+          <p>Card với viền border, phong cách minimalist. Hover để xem border đổi màu.</p>
+          <div slot="footer">
+            <nova-badge variant="success" dot>Active</nova-badge>
+          </div>
+        </nova-card>
+
+        <nova-card variant="filled">
+          <span slot="header">Filled Card</span>
+          <span slot="subtitle">With background color</span>
+          <p>Card với nền màu nhẹ, không shadow. Phù hợp cho section backgrounds.</p>
+          <div slot="footer">
+            <nova-button variant="primary" size="sm">Action</nova-button>
+            <nova-button variant="ghost" size="sm">Cancel</nova-button>
+          </div>
+        </nova-card>
+      </div>
+    </div>
+
+    <div class="code-block"><code><span class="comment">&lt;!-- Card với Named Slots --&gt;</span>
+<span class="tag">&lt;nova-card</span> <span class="attr">variant</span>=<span class="val">"elevated"</span> <span class="attr">hoverable</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;span</span> <span class="attr">slot</span>=<span class="val">"header"</span><span class="tag">&gt;</span>Card Title<span class="tag">&lt;/span&gt;</span>
+  <span class="tag">&lt;span</span> <span class="attr">slot</span>=<span class="val">"subtitle"</span><span class="tag">&gt;</span>Subtitle<span class="tag">&lt;/span&gt;</span>
+  <span class="tag">&lt;p&gt;</span>Content goes into default slot<span class="tag">&lt;/p&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">slot</span>=<span class="val">"footer"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;nova-button</span> <span class="attr">variant</span>=<span class="val">"primary"</span><span class="tag">&gt;</span>OK<span class="tag">&lt;/nova-button&gt;</span>
+  <span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;/nova-card&gt;</span></code></div>
+  </section>
+
+  <!-- ============================================
+       MODAL
+       ============================================ -->
+  <section class="section" id="modal">
+    <h2 class="section__title">Modal / Dialog</h2>
+    <p class="section__description">
+      Component <code>&lt;nova-modal&gt;</code> minh hoạ Property vs Attribute synchronization.
+      Mở bằng <code>modal.open = true</code> hoặc <code>modal.show()</code>.
+      Đóng bằng click backdrop, nút X, hoặc phím Escape.
+    </p>
+
+    <div class="demo-box">
+      <div class="demo-row">
+        <nova-button variant="primary" id="openModalBtn">Open Modal</nova-button>
+        <nova-button variant="outline" id="openLargeModalBtn">Large Modal</nova-button>
+        <nova-button variant="secondary" id="openPersistentBtn">Persistent Modal</nova-button>
+      </div>
+    </div>
+
+    <!-- Modals -->
+    <nova-modal id="demoModal" size="md">
+      <span slot="title">Welcome to Nova UI</span>
+      <p>Đây là modal/dialog component. Bạn có thể đóng nó bằng:</p>
+      <ul style="margin: 1rem 0; padding-left: 1.5rem; color: #64748b;">
+        <li>Click nút ✕ ở góc phải</li>
+        <li>Click vào backdrop (vùng tối phía sau)</li>
+        <li>Nhấn phím <strong>Escape</strong></li>
+        <li>Gọi <code>modal.hide()</code> từ JavaScript</li>
+      </ul>
+      <div slot="footer">
+        <nova-button variant="ghost" id="modalCancelBtn">Cancel</nova-button>
+        <nova-button variant="primary" id="modalConfirmBtn">Got it!</nova-button>
+      </div>
+    </nova-modal>
+
+    <nova-modal id="largeModal" size="lg">
+      <span slot="title">Large Modal</span>
+      <p style="margin-bottom: 1rem;">Modal này có size="lg" với max-width lớn hơn.</p>
+      <nova-divider>Content Section</nova-divider>
+      <p style="margin-top: 1rem;">Bạn có thể đặt bất kỳ content nào bên trong, kể cả các Nova components khác:</p>
+      <div style="margin-top: 1rem;">
+        <nova-input label="Your Name" placeholder="Enter your name"></nova-input>
+      </div>
+      <div style="margin-top: 1rem;">
+        <nova-input label="Email" placeholder="you@example.com" type="email"></nova-input>
+      </div>
+      <div slot="footer">
+        <nova-button variant="ghost" id="closeLargeModal">Close</nova-button>
+        <nova-button variant="primary">Submit</nova-button>
+      </div>
+    </nova-modal>
+
+    <nova-modal id="persistentModal" size="sm" persistent>
+      <span slot="title">⚠ Persistent Modal</span>
+      <p>Modal này có attribute <code>persistent</code> — bạn KHÔNG thể đóng bằng cách click backdrop hay nhấn Escape. Chỉ có thể đóng bằng nút bên dưới.</p>
+      <div slot="footer">
+        <nova-button variant="primary" id="closePersistentBtn">I Understand</nova-button>
+      </div>
+    </nova-modal>
+
+    <div class="code-block"><code><span class="comment">&lt;!-- Khai báo modal trong HTML --&gt;</span>
+<span class="tag">&lt;nova-modal</span> <span class="attr">id</span>=<span class="val">"myModal"</span> <span class="attr">size</span>=<span class="val">"md"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;span</span> <span class="attr">slot</span>=<span class="val">"title"</span><span class="tag">&gt;</span>Modal Title<span class="tag">&lt;/span&gt;</span>
+  <span class="tag">&lt;p&gt;</span>Content here<span class="tag">&lt;/p&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">slot</span>=<span class="val">"footer"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;nova-button&gt;</span>OK<span class="tag">&lt;/nova-button&gt;</span>
+  <span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;/nova-modal&gt;</span>
+
+<span class="comment">&lt;!-- Mở/đóng bằng JavaScript --&gt;</span>
+<span class="tag">&lt;script&gt;</span>
+  document.getElementById('myModal').show();  <span class="comment">// Mở</span>
+  document.getElementById('myModal').hide();  <span class="comment">// Đóng</span>
+<span class="tag">&lt;/script&gt;</span></code></div>
+  </section>
+
+  <!-- ============================================
+       TOAST / NOTIFICATION
+       ============================================ -->
+  <section class="section" id="toast">
+    <h2 class="section__title">Toast / Notification</h2>
+    <p class="section__description">
+      <code>NovaToast</code> sử dụng <strong>Imperative API</strong> — tạo component bằng JavaScript
+      thay vì khai báo trong HTML. Đây là pattern phổ biến cho UI động (toast, snackbar, alert).
+      Component tự huỷ sau thời gian timeout.
+    </p>
+
+    <div class="demo-box">
+      <div class="demo-row">
+        <nova-button variant="primary" id="toastInfoBtn">ℹ Info Toast</nova-button>
+        <nova-button variant="success" id="toastSuccessBtn">✓ Success Toast</nova-button>
+        <nova-button variant="danger" id="toastDangerBtn">✕ Error Toast</nova-button>
+        <nova-button variant="warning" id="toastWarningBtn">⚠ Warning Toast</nova-button>
+      </div>
+    </div>
+
+    <div class="code-block"><code><span class="comment">// Gọi qua Static API — không cần khai báo HTML</span>
+NovaToast.success('File saved successfully!', {
+  title: 'Success',
+  duration: 4000,
+  position: 'top-right',
+});
+
+NovaToast.danger('Network error occurred', {
+  title: 'Error',
+  duration: 6000,
+});
+
+<span class="comment">// Shorthand methods</span>
+NovaToast.info('New update available');
+NovaToast.warning('Storage almost full');</code></div>
+  </section>
+
+  <!-- ============================================
+       TABS
+       ============================================ -->
+  <section class="section" id="tabs">
+    <h2 class="section__title">Tabs</h2>
+    <p class="section__description">
+      <code>&lt;nova-tabs&gt;</code> + <code>&lt;nova-tab&gt;</code> minh hoạ <strong>Compound Components</strong> —
+      parent element đọc thông tin từ children để tạo UI.
+      Hỗ trợ 3 variants: underline, pills, enclosed.
+    </p>
+
+    <div class="demo-box">
+      <div class="demo-group">
+        <div class="demo-label">Underline (default)</div>
+        <nova-tabs variant="underline" active="0">
+          <nova-tab label="Overview" icon="📊">
+            <p>Tab panel 1: Tổng quan về Nova UI library. Mỗi tab panel sử dụng <code>&lt;nova-tab&gt;</code> element.</p>
+          </nova-tab>
+          <nova-tab label="Features" icon="⚡">
+            <p>Tab panel 2: Shadow DOM encapsulation, CSS Custom Properties theming, Custom Events communication.</p>
+          </nova-tab>
+          <nova-tab label="Setup" icon="🔧">
+            <p>Tab panel 3: Chỉ cần import <code>src/index.js</code> và bắt đầu sử dụng các <code>&lt;nova-xxx&gt;</code> tags.</p>
+          </nova-tab>
+          <nova-tab label="Disabled" disabled>
+            <p>This tab is disabled</p>
+          </nova-tab>
+        </nova-tabs>
+      </div>
+
+      <nova-divider></nova-divider>
+
+      <div class="demo-group" style="margin-top: 1.5rem;">
+        <div class="demo-label">Pills variant</div>
+        <nova-tabs variant="pills" active="0">
+          <nova-tab label="All">
+            <p>Hiển thị tất cả items.</p>
+          </nova-tab>
+          <nova-tab label="Active">
+            <p>Chỉ hiện active items.</p>
+          </nova-tab>
+          <nova-tab label="Archived">
+            <p>Các items đã lưu trữ.</p>
+          </nova-tab>
+        </nova-tabs>
+      </div>
+
+      <nova-divider></nova-divider>
+
+      <div class="demo-group" style="margin-top: 1.5rem;">
+        <div class="demo-label">Enclosed variant</div>
+        <nova-tabs variant="enclosed" active="0">
+          <nova-tab label="HTML">
+            <p>HyperText Markup Language — cấu trúc nội dung.</p>
+          </nova-tab>
+          <nova-tab label="CSS">
+            <p>Cascading Style Sheets — định dạng giao diện.</p>
+          </nova-tab>
+          <nova-tab label="JavaScript">
+            <p>Ngôn ngữ lập trình cho web — thêm tương tác.</p>
+          </nova-tab>
+        </nova-tabs>
+      </div>
+    </div>
+
+    <div class="code-block"><code><span class="comment">&lt;!-- Compound Components pattern --&gt;</span>
+<span class="tag">&lt;nova-tabs</span> <span class="attr">variant</span>=<span class="val">"pills"</span> <span class="attr">active</span>=<span class="val">"0"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;nova-tab</span> <span class="attr">label</span>=<span class="val">"Tab 1"</span> <span class="attr">icon</span>=<span class="val">"📊"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;p&gt;</span>Content 1<span class="tag">&lt;/p&gt;</span>
+  <span class="tag">&lt;/nova-tab&gt;</span>
+  <span class="tag">&lt;nova-tab</span> <span class="attr">label</span>=<span class="val">"Tab 2"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;p&gt;</span>Content 2<span class="tag">&lt;/p&gt;</span>
+  <span class="tag">&lt;/nova-tab&gt;</span>
+<span class="tag">&lt;/nova-tabs&gt;</span>
+
+<span class="comment">&lt;!-- Lắng nghe sự kiện --&gt;</span>
+tabs.addEventListener('nova-tab-change', (e) => {
+  console.log(e.detail.index, e.detail.label);
+});</code></div>
+  </section>
+
+  <!-- ============================================
+       BADGES
+       ============================================ -->
+  <section class="section" id="badges">
+    <h2 class="section__title">Badge</h2>
+    <p class="section__description">
+      Component nhỏ gọn cho labels, tags, và status indicators.
+    </p>
+
+    <div class="demo-box">
+      <div class="demo-group">
+        <div class="demo-label">Color variants</div>
+        <div class="demo-row">
+          <nova-badge variant="primary">Primary</nova-badge>
+          <nova-badge variant="secondary">Secondary</nova-badge>
+          <nova-badge variant="success">Success</nova-badge>
+          <nova-badge variant="danger">Danger</nova-badge>
+          <nova-badge variant="warning">Warning</nova-badge>
+          <nova-badge variant="neutral">Neutral</nova-badge>
+        </div>
+      </div>
+
+      <div class="demo-group">
+        <div class="demo-label">With dot indicator</div>
+        <div class="demo-row">
+          <nova-badge variant="success" dot>Online</nova-badge>
+          <nova-badge variant="danger" dot>Offline</nova-badge>
+          <nova-badge variant="warning" dot>Away</nova-badge>
+        </div>
+      </div>
+
+      <div class="demo-group">
+        <div class="demo-label">Pill shape & Outline</div>
+        <div class="demo-row">
+          <nova-badge variant="primary" pill>Pill Badge</nova-badge>
+          <nova-badge variant="success" pill>v1.0.0</nova-badge>
+          <nova-badge variant="primary" outline>Outline</nova-badge>
+          <nova-badge variant="danger" outline pill>Critical</nova-badge>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       AVATARS
+       ============================================ -->
+  <section class="section" id="avatars">
+    <h2 class="section__title">Avatar</h2>
+    <p class="section__description">
+      Ảnh đại diện với fallback tự động: Image → Initials → Default icon.
+      Màu nền initials được tạo tự động dựa trên tên (hash-based).
+    </p>
+
+    <div class="demo-box">
+      <div class="demo-group">
+        <div class="demo-label">Sizes</div>
+        <div class="demo-row">
+          <nova-avatar name="AB" size="xs"></nova-avatar>
+          <nova-avatar name="CD" size="sm"></nova-avatar>
+          <nova-avatar name="John Doe" size="md"></nova-avatar>
+          <nova-avatar name="Jane Smith" size="lg"></nova-avatar>
+          <nova-avatar name="Nova UI" size="xl"></nova-avatar>
+        </div>
+      </div>
+
+      <div class="demo-group">
+        <div class="demo-label">Variants & Status</div>
+        <div class="demo-row">
+          <nova-avatar name="John Doe" size="lg" status="online"></nova-avatar>
+          <nova-avatar name="Jane Smith" size="lg" status="busy"></nova-avatar>
+          <nova-avatar name="Bob Wilson" size="lg" status="away"></nova-avatar>
+          <nova-avatar size="lg" status="offline"></nova-avatar>
+          <nova-avatar name="SQ" size="lg" variant="square"></nova-avatar>
+          <nova-avatar name="RD" size="lg" variant="rounded"></nova-avatar>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       SWITCH
+       ============================================ -->
+  <section class="section" id="switch">
+    <h2 class="section__title">Switch</h2>
+    <p class="section__description">
+      Toggle switch minh hoạ <strong>boolean attributes</strong> và <strong>ARIA accessibility</strong>.
+      Hỗ trợ keyboard interaction (Space/Enter).
+    </p>
+
+    <div class="demo-box">
+      <div class="demo-group">
+        <div class="demo-label">Variants & Sizes</div>
+        <div class="demo-row" style="gap: 2rem;">
+          <nova-switch label="Primary" checked></nova-switch>
+          <nova-switch label="Success" variant="success" checked></nova-switch>
+          <nova-switch label="Danger" variant="danger"></nova-switch>
+        </div>
+      </div>
+
+      <div class="demo-group">
+        <div class="demo-label">Sizes</div>
+        <div class="demo-row" style="gap: 2rem;">
+          <nova-switch size="sm" label="Small" checked></nova-switch>
+          <nova-switch size="md" label="Medium" checked></nova-switch>
+          <nova-switch size="lg" label="Large" checked></nova-switch>
+        </div>
+      </div>
+
+      <div class="demo-group">
+        <div class="demo-label">Disabled</div>
+        <div class="demo-row" style="gap: 2rem;">
+          <nova-switch label="Disabled off" disabled></nova-switch>
+          <nova-switch label="Disabled on" disabled checked></nova-switch>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       PROGRESS
+       ============================================ -->
+  <section class="section" id="progress">
+    <h2 class="section__title">Progress & Spinner</h2>
+    <p class="section__description">
+      Thanh tiến trình và loading spinner — CSS animations cho visual feedback.
+    </p>
+
+    <div class="demo-box">
+      <div class="demo-group">
+        <div class="demo-label">Progress bar variants</div>
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+          <nova-progress value="25" variant="primary" show-label></nova-progress>
+          <nova-progress value="50" variant="success" show-label></nova-progress>
+          <nova-progress value="75" variant="warning" show-label size="lg"></nova-progress>
+          <nova-progress value="90" variant="danger" show-label></nova-progress>
+        </div>
+      </div>
+
+      <div class="demo-group" style="margin-top: 1.5rem;">
+        <div class="demo-label">Striped & Animated</div>
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+          <nova-progress value="60" variant="primary" striped show-label></nova-progress>
+          <nova-progress value="45" variant="success" striped animated show-label></nova-progress>
+        </div>
+      </div>
+
+      <div class="demo-group" style="margin-top: 1.5rem;">
+        <div class="demo-label">Indeterminate</div>
+        <nova-progress indeterminate variant="primary"></nova-progress>
+      </div>
+
+      <div class="demo-group" style="margin-top: 1.5rem;">
+        <div class="demo-label">Spinners</div>
+        <div class="demo-row">
+          <nova-spinner size="sm"></nova-spinner>
+          <nova-spinner size="md" variant="primary"></nova-spinner>
+          <nova-spinner size="lg" variant="secondary" label="Loading..."></nova-spinner>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       MISC: TOOLTIP, DIVIDER
+       ============================================ -->
+  <section class="section" id="misc">
+    <h2 class="section__title">Tooltip & Divider</h2>
+    <p class="section__description">
+      Tooltip sử dụng CSS positioning và delay cho UX tốt.
+      Divider hỗ trợ text ở giữa và nhiều kiểu đường kẻ.
+    </p>
+
+    <div class="demo-box">
+      <div class="demo-group">
+        <div class="demo-label">Tooltip positions</div>
+        <div class="demo-row" style="gap: 1.5rem; padding: 2rem 0;">
+          <nova-tooltip text="Tooltip on top" position="top">
+            <nova-button variant="outline" size="sm">Top</nova-button>
+          </nova-tooltip>
+          <nova-tooltip text="Tooltip on bottom" position="bottom">
+            <nova-button variant="outline" size="sm">Bottom</nova-button>
+          </nova-tooltip>
+          <nova-tooltip text="Tooltip on left" position="left">
+            <nova-button variant="outline" size="sm">Left</nova-button>
+          </nova-tooltip>
+          <nova-tooltip text="Tooltip on right" position="right">
+            <nova-button variant="outline" size="sm">Right</nova-button>
+          </nova-tooltip>
+        </div>
+      </div>
+
+      <div class="demo-group">
+        <div class="demo-label">Dividers</div>
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+          <nova-divider></nova-divider>
+          <nova-divider>OR</nova-divider>
+          <nova-divider variant="dashed">Section</nova-divider>
+          <nova-divider variant="dotted">End</nova-divider>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       CONCEPTS SUMMARY
+       ============================================ -->
+  <section class="section" id="concepts">
+    <h2 class="section__title">Tổng kết các khái niệm Web Components</h2>
+
+    <div class="demo-box">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+        <nova-card variant="outlined">
+          <span slot="header">1. Custom Elements</span>
+          <p>Tạo HTML tags mới bằng <code>class extends HTMLElement</code> + <code>customElements.define()</code>. Tên tag bắt buộc có dấu gạch ngang.</p>
+        </nova-card>
+
+        <nova-card variant="outlined">
+          <span slot="header">2. Shadow DOM</span>
+          <p>Encapsulation CSS & DOM với <code>attachShadow()</code>. CSS bên trong không ảnh hưởng ra ngoài và ngược lại (trừ CSS Custom Properties).</p>
+        </nova-card>
+
+        <nova-card variant="outlined">
+          <span slot="header">3. Slots</span>
+          <p><code>&lt;slot&gt;</code> cho phép truyền content vào Shadow DOM. Named slots (<code>slot="header"</code>) cho phép phân phối content linh hoạt.</p>
+        </nova-card>
+
+        <nova-card variant="outlined">
+          <span slot="header">4. Lifecycle Callbacks</span>
+          <p><code>connectedCallback</code>, <code>disconnectedCallback</code>, <code>attributeChangedCallback</code> — quản lý vòng đời component.</p>
+        </nova-card>
+
+        <nova-card variant="outlined">
+          <span slot="header">5. CSS Custom Properties</span>
+          <p>Xuyên qua Shadow DOM boundary — công cụ hoàn hảo cho theming. Sử dụng <code>var(--token-name)</code>.</p>
+        </nova-card>
+
+        <nova-card variant="outlined">
+          <span slot="header">6. Custom Events</span>
+          <p>Giao tiếp component → bên ngoài bằng <code>CustomEvent</code> với <code>bubbles</code> và <code>composed</code>.</p>
+        </nova-card>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Footer -->
+<footer style="text-align: center; padding: 3rem 2rem; background: #1e293b; color: #94a3b8;">
+  <p style="font-size: 1.1rem; margin-bottom: 0.5rem; color: white;">✦ Nova UI</p>
+  <p>Built with Web Components — No frameworks, no dependencies.</p>
+  <p style="margin-top: 0.5rem; font-size: 0.85rem;">For learning Web Components concepts</p>
+</footer>
+
+<!-- ============================================
+     INTERACTIVE SCRIPTS
+     Demo page event handlers
+     ============================================ -->
+<script type="module">
+  import { NovaToast } from './src/components/nova-toast.js';
+
+  // --- Modal handlers ---
+  document.getElementById('openModalBtn').addEventListener('click', () => {
+    document.getElementById('demoModal').show();
+  });
+
+  document.getElementById('openLargeModalBtn').addEventListener('click', () => {
+    document.getElementById('largeModal').show();
+  });
+
+  document.getElementById('openPersistentBtn').addEventListener('click', () => {
+    document.getElementById('persistentModal').show();
+  });
+
+  document.getElementById('modalCancelBtn').addEventListener('click', () => {
+    document.getElementById('demoModal').hide();
+  });
+
+  document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+    document.getElementById('demoModal').hide();
+    NovaToast.success('Modal confirmed!', { title: 'Success' });
+  });
+
+  document.getElementById('closeLargeModal').addEventListener('click', () => {
+    document.getElementById('largeModal').hide();
+  });
+
+  document.getElementById('closePersistentBtn').addEventListener('click', () => {
+    document.getElementById('persistentModal').hide();
+  });
+
+  // --- Toast handlers ---
+  document.getElementById('toastInfoBtn').addEventListener('click', () => {
+    NovaToast.info('This is an informational message.', {
+      title: 'Information',
+    });
+  });
+
+  document.getElementById('toastSuccessBtn').addEventListener('click', () => {
+    NovaToast.success('Operation completed successfully!', {
+      title: 'Success',
+    });
+  });
+
+  document.getElementById('toastDangerBtn').addEventListener('click', () => {
+    NovaToast.danger('Something went wrong. Please try again.', {
+      title: 'Error',
+      duration: 6000,
+    });
+  });
+
+  document.getElementById('toastWarningBtn').addEventListener('click', () => {
+    NovaToast.warning('Your storage is almost full (90%).', {
+      title: 'Warning',
+    });
+  });
+
+  // --- Switch event demo ---
+  document.querySelectorAll('nova-switch').forEach(sw => {
+    sw.addEventListener('nova-change', (e) => {
+      console.log(`Switch "${sw.getAttribute('label')}" changed to:`, e.detail.checked);
+    });
+  });
+</script>
+
+</body>
+</html>

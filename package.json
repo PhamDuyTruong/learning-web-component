@@ -1,0 +1,12 @@
+{
+  "name": "nova-ui",
+  "version": "1.0.0",
+  "description": "A modern UI library built with Web Components - for learning purposes",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "npx serve . --port 3000 --no-clipboard"
+  },
+  "keywords": ["web-components", "ui-library", "custom-elements", "shadow-dom"],
+  "license": "MIT"
+}
